@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en" data-palette="lab">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>COUSINE Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Enhanced rock weathering on farmland: CO2 removal and soil pH, from the COUSINE model.">
+<link rel="icon" href="cousine_logo.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=Work+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<script>
+// the Soil Intelligence Lab's copy: <html data-palette="lab">, light only; ?embed (its iframe) also drops the masthead
+(function () {
+	const root = document.documentElement, embed = /[?&]embed\b/.test(location.search);
+	if (embed) { root.dataset.embed = ''; root.dataset.palette = 'lab'; }
+	if (root.dataset.palette === 'lab') root.dataset.theme = 'light';
+})();
+</script>
+<style>
+/* Layout: a header band, then one working surface per tab: controls on the left, figures and tables on the right. */
+:root {
+	--bg: #F5F4F0; --surface: #FFFFFF; --surface-alt: #F0EFEA; --border: #E2E0D8; --border-strong: #CFCCC2;
+	--ink: #1C2321; --muted: #6B716D; --faint: #9CA19D;
+	--accent: #2F5D4E; --accent-hover: #244A3E; --accent-soft: #E4EDE8; --on-accent: #FFFFFF;
+	--amber: #B7791F; --amber-soft: #FBF3E4; --amber-line: #EBD9B4; --danger: #A63D32; --success: #2F7D4F;
+	--s0: #2F5D4E; --s1: #B7791F; --s2: #4C6A8A; --s3: #A63D32; --s4: #7A5C8E; --s5: #5F8F6B; --s6: #8C6D46; --s7: #3E7C8C; --s8: #C27C93; --s9: #1C2321;
+	--ocean: #DCE8EE; --land: #E3E0D6; --crop: #8FB27B; --graticule: rgba(255,255,255,.75); --coast: #8A8F8B;
+	--font: "Avenir Next", "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+	--r-card: 14px; --r-ctl: 8px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+	--bg: #141917; --surface: #1C2320; --surface-alt: #242C28; --border: #2E3833; --border-strong: #3E4A44;
+	--ink: #E8ECE9; --muted: #A3ACA7; --faint: #6F7974;
+	--accent: #7FB79F; --accent-hover: #95C7B1; --accent-soft: #24382F; --on-accent: #10201A;
+	--amber: #E0A852; --amber-soft: #2E2618; --amber-line: #5A4724; --danger: #E08A7E; --success: #7FC596;
+	--s0: #7FB79F; --s1: #E0A852; --s2: #8FAACB; --s3: #E08A7E; --s4: #B79BD0; --s5: #9CCB9F; --s6: #C9A57B; --s7: #7FC0CF; --s8: #E3A7BC; --s9: #E8ECE9;
+	--ocean: #1E2D33; --land: #39403C; --crop: #6E9A5E; --graticule: rgba(255,255,255,.12); --coast: #7B847F;
+	color-scheme: dark } }
+:root[data-theme="dark"] {
+	--bg: #141917; --surface: #1C2320; --surface-alt: #242C28; --border: #2E3833; --border-strong: #3E4A44;
+	--ink: #E8ECE9; --muted: #A3ACA7; --faint: #6F7974;
+	--accent: #7FB79F; --accent-hover: #95C7B1; --accent-soft: #24382F; --on-accent: #10201A;
+	--amber: #E0A852; --amber-soft: #2E2618; --amber-line: #5A4724; --danger: #E08A7E; --success: #7FC596;
+	--s0: #7FB79F; --s1: #E0A852; --s2: #8FAACB; --s3: #E08A7E; --s4: #B79BD0; --s5: #9CCB9F; --s6: #C9A57B; --s7: #7FC0CF; --s8: #E3A7BC; --s9: #E8ECE9;
+	--ocean: #1E2D33; --land: #39403C; --crop: #6E9A5E; --graticule: rgba(255,255,255,.12); --coast: #7B847F;
+	color-scheme: dark }
+
+/* the Soil Intelligence Lab's copy, in the lab website's paper-and-loam palette */
+:root[data-palette="lab"] {
+	--bg: #fbfaf7; --surface: #FFFFFF; --surface-alt: #f3efe7; --border: #e2dcd1; --border-strong: #cfc6b8;
+	--ink: #1d1a16; --muted: #6b645b; --faint: #9a9288;
+	--accent: #7a4626; --accent-hover: #5c331b; --accent-soft: #f1e6dc; --on-accent: #FFFFFF;
+	--font: "Work Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--s0: #7a4626; --s1: #4f6b3a; --s2: #B7791F; --s3: #4C6A8A; --s4: #A63D32; --s5: #7A5C8E; --s6: #3E7C8C; --s7: #8C6D46; --s8: #C27C93; --s9: #1d1a16;
+}
+:root[data-palette="lab"] .wordmark { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; letter-spacing: 0; }
+:root[data-embed] .masthead { display: none; }
+:root[data-embed] .main-tabs { margin-top: 14px; }
+
+* { box-sizing: border-box; }
+html { scrollbar-gutter: stable; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1480px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 28px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* header */
+.masthead { display: flex; gap: 18px; align-items: center; padding-block: 22px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.masthead img { width: 60px; height: 60px; flex: none; }
+.brand { min-width: 0; flex: 1 1 420px; }
+.wordmark { font-size: 32px; font-weight: 800; letter-spacing: .02em; color: var(--accent); line-height: 1; }
+.fullname { font-size: 17px; color: var(--muted); margin-top: 4px; }
+.fullname b { color: var(--accent); font-weight: 800; }
+.cite { font-size: 13px; color: var(--faint); margin-top: 2px; }
+.btn-quiet { background: transparent; border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: 8px 14px; cursor: pointer; }
+.btn-quiet:hover { background: var(--surface-alt); }
+
+/* tabs */
+.tabs { display: flex; justify-content: center; margin: 18px 0 16px; }
+.tabbar { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface-alt); border-radius: 12px; flex-wrap: wrap; }
+.tabbar button { border: 0; background: transparent; border-radius: 9px; padding: 9px 28px; font-weight: 700; font-size: 16px; cursor: pointer; color: var(--ink); }
+.tabbar button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+.tabbar.small button { font-size: 14px; padding: 7px 22px; }
+/* the main tabs sit over the right-hand column, on the same grid as the working surface below */
+.main-tabs { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 16px; }
+.main-tabs .tabbar { grid-column: 2; justify-self: center; }
+@media (max-width: 900px) { .main-tabs { grid-template-columns: 1fr; } .main-tabs .tabbar { grid-column: 1; } }
+
+/* working surface */
+.work { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .work { grid-template-columns: 1fr; } }
+.panel, .card, .figure, .tablebox { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); }
+.panel { padding: 6px 18px 20px; min-width: 0; }
+.section { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 18px 0 8px; }
+.field { display: grid; gap: 4px; margin-bottom: 10px; }
+.field > label, .lbl { font-size: 14px; }
+.note { font-size: 13px; color: var(--muted); }
+select, input[type="number"], input[type="text"] { width: 100%; padding: 8px 10px; border-radius: var(--r-ctl); border: 1px solid var(--border-strong); background: var(--surface); }
+select { background: var(--surface-alt); border-color: var(--surface-alt); }
+.slider { display: grid; grid-template-columns: 1fr 72px; gap: 10px; align-items: start; }
+.slider input[type="number"] { margin-top: -6px; }
+/* range sliders: one look in every browser, so the marks of the simulated values line up with the thumb */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; margin: 0; background: transparent; display: block; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--accent) var(--p, 0%), var(--border) var(--p, 0%)); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.18); position: relative; z-index: 2; }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--border); }
+input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--accent); }
+input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.range { position: relative; min-width: 0; }
+.range .dots { position: absolute; left: 0; right: 0; top: 0; height: 22px; pointer-events: none; }
+.range .dot { position: absolute; top: 8px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1.5px var(--surface); }
+.range .dot.filled { background: var(--surface); box-shadow: none; }
+.range .marks { position: relative; height: 18px; }
+.range .mark { position: absolute; top: 1px; transform: translateX(-50%); border: 0; background: none; padding: 0 2px; font-size: 11.5px; line-height: 16px; color: var(--muted); cursor: pointer; font-variant-numeric: tabular-nums; border-radius: 4px; }
+.range .mark:hover { color: var(--accent); }
+.range .mark.on { color: var(--accent); font-weight: 700; }
+.btn { border: 0; border-radius: var(--r-ctl); background: var(--accent); color: var(--on-accent); padding: 10px 14px; font-weight: 700; cursor: pointer; width: 100%; }
+.btn:hover { background: var(--accent-hover); }
+.btn.outline { background: transparent; color: var(--ink); border: 1px solid var(--border-strong); font-weight: 600; }
+.btn.outline:hover { background: var(--surface-alt); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.money-in { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.money-in input { font-variant-numeric: tabular-nums; }
+.ledger { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 14px 18px; }
+.ledger h3 { font-size: 15px; margin: 0 0 8px; }
+.ledger h3 span { color: var(--muted); font-weight: 400; }
+.ledger .row { display: grid; grid-template-columns: minmax(120px, 1.1fr) minmax(0, 2fr) minmax(90px, auto); gap: 12px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--border); }
+.ledger .row:first-of-type { border-top: 0; }
+.ledger .what { font-weight: 600; }
+.ledger .how { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.ledger .amt { text-align: right; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ledger .total { border-top: 2px solid var(--ink); }
+.ledger .total .what, .ledger .total .amt { font-size: 19px; font-weight: 800; }
+.ledger .foot { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.ledger .foot b { color: var(--ink); }
+.gain { color: var(--success); } .loss { color: var(--danger); } .pending { color: var(--faint); font-weight: 400 !important; }
+@media (max-width: 560px) { .ledger .row { grid-template-columns: 1fr auto; } .ledger .how { grid-column: 1 / -1; grid-row: 2; } }
+details summary { cursor: pointer; font-weight: 600; margin: 14px 0 6px; }
+.main { display: grid; gap: 12px; min-width: 0; }
+.headline { font-size: 17px; font-weight: 700; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { padding: 14px; min-width: 0; }
+.card .v { font-size: clamp(21px, 2vw, 27px); white-space: nowrap; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.card .c { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.banner { background: var(--amber-soft); border: 1px solid var(--amber-line); border-radius: var(--r-card); padding: 14px 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.banner p { margin: 0; flex: 1 1 320px; }
+.banner .btn { width: auto; }
+.figure { padding: 10px 10px 6px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 18px; }
+@media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+.chart { position: relative; min-width: 0; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--muted); font-family: var(--font); }
+.chart .title { fill: var(--ink); font-weight: 700; font-size: 15px; }
+.chart .axis-label { fill: var(--ink); font-size: 13px; }
+.chart .tick text { font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart .domain, .chart .tick line { stroke: var(--border-strong); }
+.chart .grid line { stroke: var(--border); stroke-opacity: .7; }
+.chart .grid .domain { display: none; }
+.chart .drag { cursor: ew-resize; fill: transparent; }
+.hint { font-size: 12px; color: var(--faint); text-align: right; padding: 0 6px 4px; }
+
+/* compare */
+.optlist { display: grid; gap: 4px; max-height: 280px; overflow: auto; padding: 6px; background: var(--surface-alt); border-radius: 10px; }
+.opt { display: grid; grid-template-columns: 24px minmax(0, 1fr) 26px; gap: 6px; align-items: center; font-size: 14px; }
+.opt.missing { color: var(--faint); }
+.swatch { width: 22px; height: 4px; border-radius: 2px; display: inline-block; }
+.x { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; border-radius: 6px; }
+.x:hover { background: var(--border); }
+.tablebox { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: right; font-size: 13px; color: var(--muted); font-weight: 700; padding: 10px 12px; background: var(--surface-alt); white-space: nowrap; }
+td { text-align: right; padding: 9px 12px; border-top: 1px solid var(--border); white-space: nowrap; }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+td.dim { color: var(--faint); }
+.empty { padding: 40px 16px; text-align: center; color: var(--muted); }
+
+/* BINN */
+.sites { display: grid; gap: 6px; }
+.site { text-align: left; border: 1px solid transparent; background: transparent; border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+.site:hover { background: var(--surface-alt); }
+.site[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-soft); }
+.site small { display: block; color: var(--muted); }
+.globebox { display: grid; gap: 8px; }
+.globetools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.globetools .btn-quiet { padding: 5px 12px; }
+#globe { width: 100%; max-width: 640px; aspect-ratio: 1; margin: 0 auto; display: block; cursor: grab; touch-action: none; }
+#globe:active { cursor: grabbing; }
+.legendcol { display: grid; gap: 3px; font-size: 13px; align-content: start; }
+.legendcol h4 { margin: 8px 0 2px; font-size: 13px; }
+.legendcol span { display: grid; grid-template-columns: 26px 1fr; align-items: center; gap: 6px; }
+.trainwrap { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 16px; }
+@media (max-width: 1000px) { .trainwrap { grid-template-columns: 1fr; } }
+.status { font-size: 14px; color: var(--muted); padding: 2px 6px 8px; }
+.replay { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 6px 6px 10px; }
+.replay .btn-quiet { min-width: 92px; font-weight: 700; }
+.replay-label { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 9.5em; text-align: right; }
+
+/* notice */
+.overlay { position: fixed; inset: 0; background: rgba(10, 16, 13, .45); display: grid; place-items: center; padding: 16px; z-index: 10; }
+.notice { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; max-width: 460px; padding: 22px 24px; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
+.notice h3 { font-size: 19px; margin-bottom: 8px; }
+.notice p { margin: 0 0 16px; color: var(--muted); }
+.notice .who { color: var(--ink); font-weight: 700; }
+footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--faint); display: grid; gap: 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+	<header class="masthead">
+		<img src="cousine_logo.png" alt="">
+		<div class="brand">
+			<div class="wordmark">COUSINE</div>
+			<div class="fullname"><b>COU</b>pled <b>S</b>oil <b>I</b>norganic-organic carbon model for e<b>N</b>hanced w<b>E</b>athering</div>
+			<div class="cite">Enhanced rock weathering on farmland: CO₂ removal and soil pH · Tao &amp; Houlton (2026), <i>Journal of Advances in Modeling Earth Systems</i></div>
+		</div>
+		<button class="btn-quiet" id="about-btn" type="button">About the model</button>
+	</header>
+
+	<nav class="tabs main-tabs"><div class="tabbar" role="tablist">
+		<button role="tab" id="tab-explore" aria-selected="true" type="button">Explore</button>
+		<button role="tab" id="tab-compare" aria-selected="false" type="button">Compare</button>
+		<button role="tab" id="tab-binn" aria-selected="false" type="button">BINN optimisation</button>
+	</div></nav>
+
+	<!-- Explore -->
+	<section id="view-explore" class="work">
+		<aside class="panel">
+			<div class="section">1 · Your field</div>
+			<div class="field"><select id="ex-soil" aria-label="Soil and site"></select><div class="note" id="ex-soil-note"></div></div>
+			<div class="field"><select id="ex-climate" aria-label="Climate"></select><div class="note" id="ex-climate-note"></div></div>
+			<div class="section">2 · Rock application</div>
+			<div class="field"><select id="ex-rock" aria-label="Rock"></select><div class="note" id="ex-rock-note"></div></div>
+			<div class="field"><label for="ex-rate-n">Application rate (t/ha, olivine-equivalent)</label>
+				<div class="slider"><div class="range"><input type="range" id="ex-rate" min="0.5" max="25" step="0.5" aria-label="Application rate"><div class="dots" id="ex-rate-dots"></div><div class="marks" id="ex-rate-marks"></div></div><input type="number" id="ex-rate-n" min="0.5" step="0.5"></div>
+				<div class="note" id="ex-rate-note"></div></div>
+			<div class="field"><label for="ex-n-n">Nitrogen: net nitrate leaching (kg N/ha/yr)</label>
+				<div class="slider"><div class="range"><input type="range" id="ex-n" min="0" max="60" step="0.5" aria-label="Nitrogen leaching"><div class="dots" id="ex-n-dots"></div><div class="marks" id="ex-n-marks"></div></div><input type="number" id="ex-n-n" min="0" step="0.5"></div>
+				<div class="note" id="ex-n-note"></div></div>
+			<div class="section">3 · Time horizon</div>
+			<div class="field"><label for="ex-year" id="ex-year-label"></label><input type="range" id="ex-year" min="1" max="60" step="1">
+				<div class="note">Or drag across a plot.</div></div>
+			<div class="section">4 · Cost and return (US$, optional)</div>
+			<div class="field"><label for="cost-rock">Rock price, delivered and spread</label>
+				<div class="money-in"><span>US$</span><input type="number" id="cost-rock" min="0" step="1" placeholder="e.g. 50"><span>per t of rock</span></div></div>
+			<div class="field"><label for="cost-carbon">Carbon credit price</label>
+				<div class="money-in"><span>US$</span><input type="number" id="cost-carbon" min="0" step="1" placeholder="e.g. 100"><span>per t of CO₂</span></div></div>
+			<div class="note">The cost is the rock you spread; the return is the carbon credits for the CO₂ removed by the year chosen. Liming, yield and other benefits are not counted, and there is no discounting.</div>
+			<details><summary>Advanced model parameters</summary>
+				<div class="note">The scenarios here use the BINN-calibrated parameters. Changing the multipliers needs a new simulation on the COUSINE server.</div>
+				<button class="btn outline" type="button" data-server="Changing model parameters" style="margin-top:8px">Change model parameters</button>
+			</details>
+			<div class="row2" style="margin-top:16px">
+				<button class="btn" type="button" id="ex-add">+ Add to comparison</button>
+				<button class="btn outline" type="button" id="ex-csv">Copy data</button>
+			</div>
+		</aside>
+		<div class="main">
+			<div class="headline" id="ex-headline"></div>
+			<div id="ex-top"></div>
+			<div id="ex-ledger"></div>
+			<div class="figure"><div class="grid2" id="ex-charts"></div><div class="hint">Drag across a plot to change the year</div></div>
+		</div>
+	</section>
+
+	<!-- Compare -->
+	<section id="view-compare" class="work" hidden>
+		<aside class="panel">
+			<div class="section">Options to compare</div>
+			<div class="optlist" id="cmp-list"></div>
+			<div style="display:grid; gap:8px; margin-top:12px">
+				<button class="btn" type="button" id="cmp-add">+ Current Explore scenario</button>
+				<div class="field"><label for="cmp-vary">Add a set around the Explore scenario, varying:</label>
+					<div class="row2"><select id="cmp-vary"><option>Rock type</option><option>Application rate</option><option>Nitrogen leaching</option><option>Climate</option><option>Site</option></select>
+					<button class="btn" type="button" id="cmp-set">Add set</button></div></div>
+				<button class="btn outline" type="button" id="cmp-run" data-server="Running the missing simulations">Run missing simulations</button>
+				<button class="btn outline" type="button" id="cmp-clear">Clear all</button>
+				<div class="note">Time horizon and costs are set in Explore. Rates are olivine-equivalent; per-tonne values and costs use the rock actually spread. pH: before → after. *Efficiency: mol CO₂ per mol Mg released by olivine (max 2). Money in US$ (prices set in Explore): Net = carbon credits − rock cost per ha, + a gain, − a loss; Break-even = the carbon price at which the credits pay for the rock.</div>
+			</div>
+		</aside>
+		<div class="main">
+			<div class="figure"><div class="status" id="cmp-status"></div><div class="grid2" id="cmp-charts"></div><div class="hint">Drag across a plot to change the year</div></div>
+			<div class="tablebox"><table id="cmp-table"></table></div>
+		</div>
+	</section>
+
+	<!-- BINN -->
+	<section id="view-binn" class="work" hidden>
+		<aside class="panel">
+			<div class="section">Sites</div>
+			<div class="sites" id="binn-sites"></div>
+			<div class="note" id="binn-selected" style="margin-top:8px"></div>
+			<div class="section">New site</div>
+			<div class="note">Calibrating a site anywhere on Earth runs the BINN optimisation (a few hours per site) on the COUSINE server, with the soil data of the global datasets or your own soil test.</div>
+			<div class="row2" style="margin-top:8px">
+				<div class="field"><label for="new-lon">Longitude (°E)</label><input type="number" id="new-lon" step="0.25"></div>
+				<div class="field"><label for="new-lat">Latitude (°N)</label><input type="number" id="new-lat" step="0.25"></div>
+			</div>
+			<button class="btn" type="button" data-server="Calibrating a new site with the BINN">Start BINN optimisation</button>
+			<div class="note" style="margin-top:6px">Or click the globe.</div>
+		</aside>
+		<div class="main">
+			<nav class="tabs" style="margin:0"><div class="tabbar small" role="tablist">
+				<button role="tab" id="bt-globe" aria-selected="true" type="button">Globe</button>
+				<button role="tab" id="bt-training" aria-selected="false" type="button">Training</button>
+				<button role="tab" id="bt-params" aria-selected="false" type="button">Calibrated parameters</button>
+			</div></nav>
+			<div class="figure globebox" id="bv-globe">
+				<div class="globetools">
+					<button class="btn-quiet" type="button" id="g-in" aria-label="Zoom in">＋</button>
+					<button class="btn-quiet" type="button" id="g-out" aria-label="Zoom out">－</button>
+					<button class="btn-quiet" type="button" id="g-reset">Reset view</button>
+					<button class="btn-quiet" type="button" id="g-site">Go to the selected site</button>
+					<span class="note">Drag to roll · scroll or ＋/－ to zoom · click a site, or a place to calibrate it</span>
+				</div>
+				<canvas id="globe" width="1280" height="1280"></canvas>
+			</div>
+			<div class="figure" id="bv-training" hidden>
+				<div class="replay">
+					<button class="btn-quiet" id="train-play" type="button">Pause</button>
+					<input type="range" id="train-epoch" min="1" step="1" aria-label="Training epoch">
+					<span class="replay-label" id="train-epoch-label"></span>
+				</div>
+				<div class="status" id="train-status"></div>
+				<div class="trainwrap"><div class="grid2" id="train-charts"></div><div class="legendcol" id="train-legend"></div></div>
+			</div>
+			<div id="bv-params" hidden>
+				<div class="tablebox"><table id="param-table"></table></div>
+				<div class="note" id="param-text" style="margin-top:10px; white-space:pre-line"></div>
+			</div>
+		</div>
+	</section>
+
+	<footer>
+		<div>Static version of the COUSINE app. It shows a fixed set of pre-computed scenarios; new simulations and BINN calibrations need the COUSINE server: contact Feng Tao for support.</div>
+		<div>COUSINE © 2026 Cornell University (Cornell docket D-11800). Educational, research and non-profit use only; commercial use needs a license from the Center for Technology Licensing at Cornell University. The concepts used in COUSINE are patent pending.</div>
+		<div id="generated"></div>
+	</footer>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+	<div class="notice" role="dialog" aria-modal="true" aria-labelledby="notice-title">
+		<h3 id="notice-title">Server support needed</h3>
+		<p id="notice-body"></p>
+		<button class="btn" type="button" id="notice-ok">Got it</button>
+	</div>
+</div>
+
+<script src="data.js?v=5d8d259f05"></script>
+<script>
+// If anything stops the explorer, say so on the page instead of leaving it blank
+function cousineProblem(text) {
+	if (document.getElementById('cousine-problem')) return;
+	const box = document.createElement('div');
+	box.id = 'cousine-problem'; box.className = 'banner'; box.setAttribute('role', 'alert'); box.style.margin = '16px 0';
+	box.innerHTML = '<p></p><button class="btn" type="button">Reload</button>';
+	box.querySelector('p').textContent = text;
+	box.querySelector('button').onclick = () => location.reload();
+	const wrap = document.querySelector('.wrap');
+	wrap.insertBefore(box, wrap.querySelector('.tabs'));
+}
+window.addEventListener('error', e => { if (e.message) cousineProblem(`The explorer stopped with an error (${e.message}). Please reload the page; if this keeps happening, contact Feng Tao.`); });
+
+// D3 draws the charts and the globe: this site's own copy when there is one, otherwise the public CDNs in turn,
+// giving up on each after 5 s (a stalled CDN used to block the whole page)
+function loadScript(src, ms) {
+	return new Promise((resolve, reject) => {
+		const el = document.createElement('script');
+		const timer = setTimeout(() => { el.remove(); reject(new Error('timeout')); }, ms);
+		el.onload = () => { clearTimeout(timer); window.d3 ? resolve() : reject(new Error('empty')); };
+		el.onerror = () => { clearTimeout(timer); el.remove(); reject(new Error('unavailable')); };
+		el.src = src;
+		document.head.appendChild(el);
+	});
+}
+(async () => {
+	if (!window.COUSINE) return cousineProblem('The explorer data (data.js) could not be loaded. Please reload the page; if this keeps happening, contact Feng Tao.');
+	const sources = ['d3.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js',
+					 'https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js', 'https://unpkg.com/d3@7.8.5/dist/d3.min.js'];
+	for (const src of sources) {
+		try { await loadScript(src, src.startsWith('http') ? 5000 : 3000); return cousineMain(); } catch (e) {}
+	}
+	cousineProblem('The chart library (D3) could not be loaded from any source. Check the internet connection or any content blocker, then reload.');
+})();
+
+function cousineMain() {
+const D = window.COUSINE;
+const SOILS = ['alfisol', 'ultisol', 'oxisol'], CLIMATES = ['temperate', 'subtropical', 'tropical'], ROCKS = ['olivine', 'basalt', 'lime'];
+const LOCAL = {alfisol: 'temperate', ultisol: 'subtropical', oxisol: 'tropical'};
+const PAPER_RATES = [2.5, 5, 10, 15], PAPER_N = [0, 4, 8, 20];
+const $ = id => document.getElementById(id);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const fmt = v => Number.isInteger(+v) ? String(+v) : String(+(+v).toFixed(2));
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const series = () => Array.from({length: 10}, (_, i) => css(`--s${i}`));
+const MINUS = '−';
+const num = (v, d) => v == null || !isFinite(v) ? '—' : (+v).toFixed(d).replace('-', MINUS);
+const money = v => v == null || !isFinite(v) ? '—' : Math.round(v).toLocaleString('en-US').replace('-', MINUS);
+// US dollars: usd(500) = $500, usd(-413, true) = −$413, usd(87, true) = +$87
+const usd = (v, signed) => v == null || !isFinite(v) ? '—' : `${v < 0 ? MINUS : signed ? '+' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
+
+const index = new Map(D.scenarios.map(s => [`${s.soil}|${s.climate}|${s.rock}|${+s.rate}|${+s.n}`, s]));
+const find = sc => index.get(`${sc.soil}|${sc.climate}|${sc.rock}|${+sc.rate}|${+sc.n}`);
+const label = sc => `${cap(sc.soil)} · ${sc.climate} · ${sc.rock} ${fmt(sc.rate)} t/ha · N ${fmt(sc.n)}`;
+const keyOf = sc => `${sc.soil}|${sc.climate}|${sc.rock}|${+sc.rate}|${+sc.n}`;
+
+/* ---------- notice ---------- */
+function serverNotice(what) {
+	$('notice-title').textContent = 'Server support needed';
+	$('notice-body').innerHTML = `${what} needs the COUSINE server, which this website does not have. Please contact <span class="who">Feng Tao</span> for support.`;
+	$('overlay').hidden = false;
+	$('notice-ok').focus();
+}
+$('notice-ok').onclick = () => { $('overlay').hidden = true; };
+$('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') $('overlay').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').hidden = true; });
+document.addEventListener('click', e => { const b = e.target.closest('[data-server]'); if (b) serverNotice(b.dataset.server); });
+
+$('about-btn').onclick = () => {
+	$('notice-title').textContent = 'About the model';
+	$('notice-body').innerHTML = 'COUSINE simulates what happens when crushed rock (olivine, basalt or lime) is spread on a field: how fast it weathers, how much CO₂ the soil water takes up and keeps or carries away, and how soil pH responds. CO₂ removed is net of the same soil without rock, and of the carbon in the rock itself (lime). Application rates are olivine-equivalent: X t/ha of basalt or lime carries the cation charge of X t of olivine. The model is calibrated at three sites by a biogeochemistry-informed neural network (BINN). This website shows a fixed set of pre-computed scenarios; new simulations need the COUSINE server: contact <span class="who">Feng Tao</span> for support.<br><br>Reference: Tao, F. and Houlton, B. Z. (2026). Optimizing carbon dioxide removal in agricultural soils: A new mechanistic model of enhanced rock weathering. <i>Journal of Advances in Modeling Earth Systems</i>, accepted.';
+	$('overlay').hidden = false;
+	$('notice-ok').onclick = () => { $('overlay').hidden = true; $('notice-title').textContent = 'Server support needed'; };
+};
+
+/* ---------- tabs ---------- */
+const TABS = ['explore', 'compare', 'binn'];
+function showTab(t) {
+	TABS.forEach(x => { $('tab-' + x).setAttribute('aria-selected', x === t); $('view-' + x).hidden = x !== t; });
+	try { localStorage.setItem('cousine-tab', t); } catch (e) {}
+	render();
+}
+TABS.forEach(t => $('tab-' + t).onclick = () => showTab(t));
+
+/* ---------- state ---------- */
+const st = {soil: 'alfisol', climate: 'temperate', rock: 'olivine', rate: 10, n: 0, year: 20, rockCost: null, carbon: null,
+			compare: [], binnSite: 'alfisol', binnView: 'globe'};
+
+/* ---------- outcomes, as in the app ---------- */
+function summary(s, y) {
+	const rate5 = s.co2_rate.slice(Math.max(1, y - 4), y + 1).filter(v => v != null);
+	const out = {co2: s.co2_removed[y], per_t: s.co2_per_t_rock[y], weathered: s.weathered_pct[y], ph0: s.ph[0], ph: s.ph[y],
+				 eff: s.efficiency[y], rate: rate5.reduce((a, b) => a + b, 0) / Math.max(1, rate5.length)};
+	if (st.rockCost != null) { out.cost_ha = st.rockCost * s.rock_t_ha; out.cost_t = out.co2 > 0 ? out.cost_ha / out.co2 : NaN; }
+	if (st.carbon != null) out.value_ha = st.carbon * out.co2;
+	if (st.rockCost != null && st.carbon != null) out.net = out.value_ha - out.cost_ha;
+	return out;
+}
+
+/* ---------- charts ---------- */
+function lineChart(el, cfg) {
+	// cfg: {title, ylabel, xlabel, lines: [{y, color, dash, width}], x0, year, ylim, ylog, zero, onYear, hspan}
+	const W = Math.max(260, el.clientWidth || 400), H = Math.max(210, Math.min(300, W * 0.58));
+	const m = {t: 32, r: 14, b: 44, l: 58};
+	const svg = d3.select(el).selectAll('svg').data([0]).join('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', cfg.title);
+	svg.selectAll('*').remove();
+	const xs = cfg.x || d3.range(cfg.lines[0].y.length);
+	const x = d3.scaleLinear().domain(cfg.xdomain || [0, d3.max(xs)]).range([m.l, W - m.r]);
+	let vals = cfg.lines.flatMap(l => l.y.filter(v => v != null && isFinite(v) && (!cfg.ylog || v > 0)));
+	if (cfg.zero) vals.push(0);
+	let dom = cfg.ylim || d3.extent(vals);
+	if (!cfg.ylim) { const pad = (dom[1] - dom[0]) * 0.06 || 0.5; dom = cfg.ylog ? dom : [dom[0] - pad, dom[1] + pad]; }
+	const y = (cfg.ylog ? d3.scaleLog() : d3.scaleLinear()).domain(dom).range([H - m.b, m.t]).nice();
+	const g = svg.append('g');
+	if (cfg.hspan) g.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', y(cfg.hspan[1])).attr('height', Math.max(0, y(Math.max(cfg.hspan[0], y.domain()[0])) - y(cfg.hspan[1]))).attr('fill', css('--success')).attr('opacity', .08);
+	g.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5, cfg.ylog ? '~e' : undefined).tickSize(-(W - m.l - m.r)).tickFormat(''));
+	g.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.min(7, W / 70)).tickFormat(d3.format('d')));
+	const yAxis = d3.axisLeft(y).ticks(5);
+	if (cfg.ylog) yAxis.tickFormat(v => { const e = Math.round(Math.log10(v)); return Math.abs(Math.log10(v) - e) < 1e-6 ? '10' + String(e).replace('-', '⁻').replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]) : ''; });
+	g.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(yAxis);
+	g.selectAll('.axis text').attr('dy', null);
+	if (cfg.zero) g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', css('--faint')).attr('stroke-width', 1);
+	if (cfg.limit) g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(1)).attr('y2', y(1)).attr('stroke', css('--ink')).attr('stroke-width', 2.4).attr('stroke-dasharray', '7 4');
+	const clip = 'c' + Math.random().toString(36).slice(2);
+	svg.append('clipPath').attr('id', clip).append('rect').attr('x', m.l).attr('y', m.t - 4).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b + 8);
+	const plot = svg.append('g').attr('clip-path', `url(#${clip})`);
+	const line = d3.line().defined(d => d[1] != null && isFinite(d[1]) && (!cfg.ylog || d[1] > 0)).x(d => x(d[0])).y(d => y(d[1]));
+	cfg.lines.forEach(l => plot.append('path').attr('fill', 'none').attr('stroke', l.color).attr('stroke-width', l.width || 2).attr('stroke-dasharray', l.dash || null)
+		.attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('d', line(l.y.map((v, i) => [xs[i], v]).slice(l.from || 0))));
+	svg.append('text').attr('class', 'title').attr('x', m.l).attr('y', 18).text(cfg.title);
+	svg.append('text').attr('class', 'axis-label').attr('x', (m.l + W - m.r) / 2).attr('y', H - 8).attr('text-anchor', 'middle').text(cfg.xlabel || 'Years since application');
+	svg.append('text').attr('class', 'axis-label').attr('transform', `translate(14,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text(cfg.ylabel);
+	if (cfg.year != null) {
+		const yr = svg.append('g');
+		const draw = yrv => {
+			yr.selectAll('*').remove();
+			const xv = x(xs[yrv] ?? yrv);
+			yr.append('line').attr('x1', xv).attr('x2', xv).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', css('--muted')).attr('stroke-dasharray', '2 3');
+			cfg.lines.filter(l => l.marker !== false).forEach(l => { const v = l.y[yrv]; if (v != null && isFinite(v)) yr.append('circle').attr('cx', xv).attr('cy', y(v)).attr('r', 4.5).attr('fill', l.color).attr('stroke', css('--surface')).attr('stroke-width', 1.5); });
+		};
+		draw(cfg.year);
+		el._moveYear = draw;
+		if (cfg.onYear) {
+			const pick = ev => { const [px] = d3.pointer(ev, svg.node()); const v = Math.max(cfg.xmin ?? 1, Math.min(cfg.xmax ?? D.years, Math.round(x.invert(px)))); cfg.onYear(v); };
+			svg.append('rect').attr('class', 'drag').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b)
+				.on('pointerdown', ev => { ev.currentTarget.setPointerCapture(ev.pointerId); el._dragging = true; pick(ev); })
+				.on('pointermove', ev => { if (el._dragging) pick(ev); })
+				.on('pointerup pointercancel', () => { el._dragging = false; });
+		}
+	}
+}
+function outcomeCharts(container, runs, year, onYear) {
+	const specs = [['co2_removed', 'CO₂ removed (net)', 't CO₂ / ha', {zero: false}],
+				   ['ph', 'Soil pH (soil water)', 'pH', {}],
+				   ['weathered_pct', 'Rock weathered', '% of rock', {ylim: [0, 105]}],
+				   ['co2_rate', 'CO₂ removal rate (yearly)', 't CO₂ / ha / yr', {zero: true}]];
+	const boxes = d3.select(container).selectAll('.chart').data(specs).join('div').attr('class', 'chart').nodes();
+	specs.forEach(([key, title, ylabel, opt], i) => {
+		const lines = runs.map(r => ({y: r.s[key], color: r.color, width: key === 'co2_rate' ? 1.4 : 2.2, from: key === 'co2_rate' ? 1 : 0}));
+		if (runs.length === 1 && key === 'ph') lines.push({y: runs[0].s.ph_no_rock, color: css('--faint'), dash: '5 3', width: 1.4, marker: false});
+		lineChart(boxes[i], {title, ylabel, lines, year, onYear, ...opt});
+	});
+	return boxes;
+}
+
+/* ---------- Explore ---------- */
+function fillSelect(sel, items) { sel.innerHTML = items.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); }
+fillSelect($('ex-soil'), SOILS.map(s => [s, D.sites[s].label]));
+fillSelect($('ex-climate'), CLIMATES.map(c => [c, D.climates[c].label]));
+fillSelect($('ex-rock'), ROCKS.map(r => [r, D.rocks[r].label]));
+$('ex-soil').onchange = e => { st.soil = e.target.value; st.climate = LOCAL[st.soil]; render(); };
+$('ex-climate').onchange = e => { st.climate = e.target.value; render(); };
+$('ex-rock').onchange = e => { st.rock = e.target.value; render(); };
+const bindPair = (r, n, key) => {
+	$(r).oninput = e => { st[key] = +e.target.value; render(); };
+	$(n).onchange = e => { const v = parseFloat(e.target.value); if (isFinite(v) && v >= 0) { st[key] = v; render(); } };
+};
+bindPair('ex-rate', 'ex-rate-n', 'rate');
+bindPair('ex-n', 'ex-n-n', 'n');
+$('ex-year').oninput = e => setYear(+e.target.value);
+$('cost-rock').oninput = e => { const v = parseFloat(e.target.value); st.rockCost = isFinite(v) ? v : null; render(); };
+$('cost-carbon').oninput = e => { const v = parseFloat(e.target.value); st.carbon = isFinite(v) ? v : null; render(); };
+$('ex-add').onclick = () => { addCompare([{soil: st.soil, climate: st.climate, rock: st.rock, rate: st.rate, n: st.n}]); showTab('compare'); };
+$('ex-csv').onclick = async () => {
+	const s = find(st); if (!s) return;
+	const rows = ['years_since_application,co2_removed_t_ha,co2_per_t_rock,rock_weathered_pct,soil_ph,soil_ph_no_rock,co2_removal_rate_t_ha_yr'];
+	s.ph.forEach((_, i) => rows.push([i, s.co2_removed[i], s.co2_per_t_rock[i], s.weathered_pct[i], s.ph[i], s.ph_no_rock[i], s.co2_rate[i]].map(v => v ?? '').join(',')));
+	try { await navigator.clipboard.writeText(`# ${label(st)}\n` + rows.join('\n')); $('ex-csv').textContent = 'Copied'; } catch (e) { $('ex-csv').textContent = 'Copy failed'; }
+	setTimeout(() => { $('ex-csv').textContent = 'Copy data'; }, 1600);
+};
+
+function fillRange(el) {
+	const p = (+el.value - +el.min)/(+el.max - +el.min);
+	el.style.setProperty('--p', `${Math.max(0, Math.min(1, p))*100}%`);
+}
+function markSlider(id, values, current, key, unit) {
+	// a dot on the track and a clickable label below it for every simulated value; labels that would overlap are left out
+	const el = $(id), lo = +el.min, hi = +el.max, W = el.clientWidth || 200, thumb = 18;
+	const x = v => thumb/2 + (Math.min(hi, Math.max(lo, v)) - lo)/(hi - lo)*(W - thumb);
+	const inside = values.filter(v => v >= lo && v <= hi);
+	$(id + '-dots').innerHTML = inside.map(v => `<span class="dot${v <= current ? ' filled' : ''}" style="left:${x(v)}px"></span>`).join('');
+	let last = -1e9;
+	const marks = $(id + '-marks');
+	marks.innerHTML = '';
+	[...inside].sort((a, b) => (b === current) - (a === current) || a - b).forEach(v => {
+		const b = document.createElement('button');
+		b.type = 'button'; b.className = 'mark' + (v === current ? ' on' : ''); b.textContent = fmt(v);
+		b.style.left = `${x(v)}px`;
+		b.title = `Simulated: ${fmt(v)} ${unit}`;
+		b.setAttribute('aria-label', `Set to ${fmt(v)} ${unit} (simulated)`);
+		b.onclick = () => { st[key] = v; render(); };
+		marks.appendChild(b);
+	});
+	// leave out labels that collide with one already placed (the current value first)
+	const placed = [];
+	[...marks.children].forEach(b => {
+		const r = [b.offsetLeft - b.offsetWidth/2, b.offsetLeft + b.offsetWidth/2];
+		if (placed.some(q => r[0] < q[1] + 3 && r[1] > q[0] - 3)) b.hidden = true; else placed.push(r);
+	});
+}
+function available(f) { return [...new Set(D.scenarios.filter(f).map(s => +s.rate))].sort((a, b) => a - b); }
+function renderExplore() {
+	$('ex-soil').value = st.soil; $('ex-climate').value = st.climate; $('ex-rock').value = st.rock;
+	$('ex-rate').value = st.rate; $('ex-rate-n').value = st.rate; $('ex-n').value = Math.min(60, st.n); $('ex-n-n').value = st.n; $('ex-year').value = st.year;
+	const site = D.sites[st.soil];
+	$('ex-soil-note').textContent = `${site.description} Topsoil pH ${site.ph.toFixed(1)}, CEC ${Math.round(site.cec)} mol/m³, base saturation ${Math.round(100 * site.bs)}%.`;
+	$('ex-climate-note').textContent = D.climates[st.climate].description;
+	$('ex-rock-note').textContent = D.rocks[st.rock].description;
+	const rates = available(s => s.soil === st.soil && s.climate === st.climate && s.rock === st.rock && +s.n === +st.n);
+	const mass = st.rock === 'olivine' ? '' : `= ${(st.rate * D.rocks[st.rock].mass_factor).toFixed(1)} t/ha of ${D.rocks[st.rock].label.toLowerCase()}. `;
+	$('ex-rate-note').textContent = mass + (rates.length ? `Simulated: ${rates.map(fmt).join(', ')} t/ha.` : 'Not simulated for this rock and nitrogen.');
+	const ns = [...new Set(D.scenarios.filter(s => s.soil === st.soil && s.climate === st.climate && s.rock === st.rock && +s.rate === +st.rate).map(s => +s.n))].sort((a, b) => a - b);
+	// the marks: values simulated with the other setting as it is, or else with any value of it
+	const anyN = available(s => s.soil === st.soil && s.climate === st.climate && s.rock === st.rock);
+	const anyRate = [...new Set(D.scenarios.filter(s => s.soil === st.soil && s.climate === st.climate && s.rock === st.rock).map(s => +s.n))].sort((a, b) => a - b);
+	markSlider('ex-rate', rates.length ? rates : anyN, +st.rate, 'rate', 't/ha');
+	markSlider('ex-n', ns.length ? ns : anyRate, +st.n, 'n', 'kg N/ha/yr');
+	['ex-rate', 'ex-n', 'ex-year'].forEach(id => fillRange($(id)));
+	$('ex-n-note').textContent = `Dataset value at this site: ${site.no3.toFixed(1)}. ` + (ns.length ? `Simulated for this rock and rate: ${ns.map(fmt).join(', ')}.` : '') + ' ' + D.nitrogen_help;
+	$('ex-year-label').textContent = `${st.year} year${st.year > 1 ? 's' : ''} after spreading`;
+	const where = st.climate === LOCAL[st.soil] ? `on an ${cap(st.soil)} field, ${st.climate} climate` : `on an ${cap(st.soil)} field, ${st.climate} climate`;
+	$('ex-headline').textContent = `${D.rocks[st.rock].label}, ${+(st.rate * D.rocks[st.rock].mass_factor).toPrecision(3)} t/ha ${where}, nitrogen leaching ${fmt(st.n)} kg N/ha/yr`;
+	const s = find(st);
+	const top = $('ex-top'), charts = $('ex-charts');
+	if (!s) {
+		$('ex-ledger').innerHTML = '';
+		top.innerHTML = `<div class="banner"><p>This combination has not been simulated yet. Running a new scenario needs the COUSINE server: contact <b>Feng Tao</b> for support.</p><button class="btn" type="button" data-server="Running a new scenario">Run this scenario</button></div>`;
+		charts.innerHTML = `<div class="empty" style="grid-column:1/-1">Choose a simulated rate and nitrogen level (listed under the sliders), or run this scenario on the server.</div>`;
+		return;
+	}
+	const o = summary(s, st.year);
+	const money_card = moneyCard(o);
+	const cards = [[num(o.co2, 2), `t CO₂ removed per ha after ${st.year} yr`], [num(o.per_t, 2), 't CO₂ per t of rock'], [`${num(o.weathered, 0)}%`, 'of the rock weathered'],
+				   [`${num(o.ph0, 1)} → ${num(o.ph, 1)}`, `soil pH (before → after ${st.year} yr)`], [num(o.rate, 2), `t CO₂ per ha per year (years ${Math.max(1, st.year - 4)}–${st.year})`], money_card];
+	top.innerHTML = `<div class="cards">${cards.map(([v, c]) => `<div class="card"><div class="v">${v}</div><div class="c">${c}</div></div>`).join('')}</div>`;
+	renderLedger(o, s);
+	if (charts.querySelector('.empty')) charts.innerHTML = '';
+	outcomeCharts(charts, [{s, color: series()[0]}], st.year, setYear);
+}
+
+function setYear(y) {
+	if (y === st.year) return;
+	st.year = y;
+	$('ex-year').value = y;
+	fillRange($('ex-year'));
+	$('ex-year-label').textContent = `${y} year${y > 1 ? 's' : ''} after spreading`;
+	// fast path: move the year markers and refresh the numbers, without redrawing the curves
+	document.querySelectorAll('#ex-charts .chart, #cmp-charts .chart').forEach(c => c._moveYear && c._moveYear(y));
+	if (!$('view-explore').hidden) renderExploreNumbers();
+	if (!$('view-compare').hidden) renderCompareTable();
+}
+function moneyCard(o) {
+	// net return per ha = carbon credits for the CO₂ removed so far − cost of the rock: positive is a gain, negative a loss
+	if (o.net != null) return [`<span class="${o.net >= 0 ? 'gain' : 'loss'}">${usd(o.net, true)}</span>`, `net ${o.net >= 0 ? 'gain' : 'loss'} per ha after ${st.year} yr (US$)`];
+	if (o.cost_t != null) return [usd(o.cost_t), 'break-even carbon price, US$ per t CO₂'];
+	if (o.value_ha != null) return [`<span class="${o.value_ha >= 0 ? 'gain' : 'loss'}">${usd(o.value_ha, true)}</span>`, `carbon credits per ha after ${st.year} yr (US$)`];
+	return ['—', 'net gain or loss per ha (enter prices, US$)'];
+}
+function renderLedger(o, s) {
+	// cost and return per hectare, spelled out: rock cost, carbon credits, net, and the break-even carbon price
+	const box = $('ex-ledger');
+	if (st.rockCost == null && st.carbon == null) { box.innerHTML = ''; return; }
+	const rock = s.rock_t_ha, name = D.rocks[st.rock].label.toLowerCase();
+	const row = (what, how, amt, cls = '') => `<div class="row ${cls}"><span class="what">${what}</span><span class="how">${how}</span><span class="amt">${amt}</span></div>`;
+	const rows = [
+		st.rockCost != null ? row('Cost: rock', `${num(rock, 1)} t of ${name} × ${usd(st.rockCost)} per t`, `<span class="loss">${usd(-o.cost_ha, true)}</span>`)
+							: row('Cost: rock', 'enter the rock price', '<span class="pending">—</span>'),
+		st.carbon != null ? row('Return: carbon credits', `${num(o.co2, 2)} t CO₂ removed × ${usd(st.carbon)} per t CO₂`, `<span class="${o.value_ha >= 0 ? 'gain' : 'loss'}">${usd(o.value_ha, true)}</span>`)
+						  : row('Return: carbon credits', 'enter the carbon credit price', '<span class="pending">—</span>'),
+	];
+	if (o.net != null) rows.push(row(o.net >= 0 ? 'Net gain' : 'Net loss', 'carbon credits − rock cost', `<span class="${o.net >= 0 ? 'gain' : 'loss'}">${usd(o.net, true)}</span>`, 'total'));
+	let foot = '';
+	if (o.cost_t != null && isFinite(o.cost_t)) foot = `<div class="foot">Break-even carbon price: <b>${usd(o.cost_t)} per t CO₂</b>. Above it the credits pay for the rock; below it they do not.</div>`;
+	else if (st.rockCost != null) foot = '<div class="foot">No CO₂ removed by this year, so the credits cannot pay for the rock.</div>';
+	box.innerHTML = `<div class="ledger"><h3>Cost and return per hectare <span>· ${st.year} years after spreading · US$</span></h3>${rows.join('')}${foot}</div>`;
+}
+function renderExploreNumbers() {
+	const s = find(st); if (!s) return;
+	const o = summary(s, st.year);
+	const vs = document.querySelectorAll('#ex-top .card .v'), cs = document.querySelectorAll('#ex-top .card .c');
+	if (vs.length < 6) return renderExplore();
+	vs[0].textContent = num(o.co2, 2); cs[0].textContent = `t CO₂ removed per ha after ${st.year} yr`;
+	vs[1].textContent = num(o.per_t, 2); vs[2].textContent = `${num(o.weathered, 0)}%`;
+	vs[3].textContent = `${num(o.ph0, 1)} → ${num(o.ph, 1)}`; cs[3].textContent = `soil pH (before → after ${st.year} yr)`;
+	vs[4].textContent = num(o.rate, 2); cs[4].textContent = `t CO₂ per ha per year (years ${Math.max(1, st.year - 4)}–${st.year})`;
+	[vs[5].innerHTML, cs[5].textContent] = moneyCard(o);
+	renderLedger(o, s);
+}
+
+/* ---------- Compare ---------- */
+function addCompare(list) {
+	list.forEach(sc => { if (!st.compare.some(c => keyOf(c) === keyOf(sc))) st.compare.push(sc); });
+	render();
+}
+$('cmp-add').onclick = () => addCompare([{soil: st.soil, climate: st.climate, rock: st.rock, rate: st.rate, n: st.n}]);
+$('cmp-clear').onclick = () => { st.compare = []; render(); };
+$('cmp-set').onclick = () => {
+	const b = {soil: st.soil, climate: st.climate, rock: st.rock, rate: st.rate, n: st.n};
+	const v = $('cmp-vary').value;
+	const sets = {'Rock type': ROCKS.map(r => ({...b, rock: r})), 'Application rate': [...new Set([...PAPER_RATES, b.rate])].sort((a, c) => a - c).map(r => ({...b, rate: r})),
+				  'Nitrogen leaching': [...new Set([...PAPER_N, b.n])].sort((a, c) => a - c).map(n => ({...b, n})), 'Climate': CLIMATES.map(c => ({...b, climate: c})),
+				  'Site': SOILS.map(s => ({...b, soil: s, climate: b.climate}))};
+	addCompare(sets[v]);
+};
+function renderCompare() {
+	const cols = series();
+	const list = $('cmp-list');
+	list.innerHTML = st.compare.length ? '' : '<div class="note" style="padding:8px">No options yet. Add the Explore scenario, or a set around it.</div>';
+	st.compare.forEach((sc, i) => {
+		const ok = !!find(sc);
+		const row = document.createElement('div');
+		row.className = 'opt' + (ok ? '' : ' missing');
+		row.innerHTML = `<span class="swatch" style="background:${cols[i % 10]}"></span><span>${label(sc)}${ok ? '' : ' (not simulated)'}</span><button class="x" type="button" aria-label="Remove">×</button>`;
+		row.querySelector('.x').onclick = () => { st.compare.splice(i, 1); render(); };
+		list.appendChild(row);
+	});
+	const runs = st.compare.map((sc, i) => ({sc, s: find(sc), color: cols[i % 10]})).filter(r => r.s);
+	const missing = st.compare.length - runs.length;
+	$('cmp-run').textContent = missing ? `Run missing simulations (${missing})` : 'Run missing simulations';
+	const charts = $('cmp-charts');
+	if (!runs.length) {
+		charts.innerHTML = `<div class="empty" style="grid-column:1/-1">${st.compare.length ? 'None of these options has been simulated yet.' : 'Add options with the buttons on the left.'}</div>`;
+		$('cmp-status').textContent = '';
+	} else {
+		if (charts.querySelector('.empty')) charts.innerHTML = '';
+		$('cmp-status').textContent = `Values in the table: ${st.year} years after spreading`;
+		outcomeCharts(charts, runs, st.year, setYear);
+	}
+	renderCompareTable();
+}
+function renderCompareTable() {
+	const cols = series();
+	$('cmp-status').textContent = st.compare.length ? `Values in the table: ${st.year} years after spreading` : '';
+	const head = '<tr><th></th><th>Option</th><th>CO₂ t/ha</th><th>CO₂/t rock</th><th>Weathered %</th><th>pH</th><th>Efficiency*</th><th>Break-even US$/t CO₂</th><th>Net US$/ha</th></tr>';
+	const rows = st.compare.map((sc, i) => {
+		const s = find(sc);
+		const sw = `<span class="swatch" style="background:${cols[i % 10]}"></span>`;
+		if (!s) return `<tr><td>${sw}</td><td class="dim">${label(sc)} (not simulated)</td>${'<td class="dim">—</td>'.repeat(7)}</tr>`;
+		const o = summary(s, st.year);
+		return `<tr><td>${sw}</td><td>${label(sc)}</td><td>${num(o.co2, 2)}</td><td>${num(o.per_t, 3)}</td><td>${num(o.weathered, 0)}</td><td>${num(o.ph0, 2)} → ${num(o.ph, 2)}</td><td>${o.eff == null ? '—' : num(o.eff, 2)}</td><td>${usd(o.cost_t)}</td><td>${o.net == null ? '—' : `<span class="${o.net >= 0 ? 'gain' : 'loss'}">${usd(o.net, true)}</span>`}</td></tr>`;
+	});
+	$('cmp-table').innerHTML = head + (rows.join('') || '<tr><td colspan="9" class="dim" style="text-align:center">No options yet.</td></tr>');
+}
+
+/* ---------- BINN ---------- */
+function renderBinn() {
+	const sites = $('binn-sites');
+	sites.innerHTML = '';
+	SOILS.forEach(s => {
+		const b = document.createElement('button');
+		b.className = 'site'; b.type = 'button'; b.setAttribute('aria-pressed', s === st.binnSite);
+		b.innerHTML = `${cap(s)} · ${D.sites[s].place}<small>${D.climates[D.sites[s].climate].label}</small>`;
+		b.onclick = () => { st.binnSite = s; render(); };
+		sites.appendChild(b);
+	});
+	const B = D.binn[st.binnSite];
+	$('binn-selected').textContent = `${cap(st.binnSite)}: calibrated with the BINN. ` + (B.unmet.length ? `The training ended at epoch ${B.epochs.length} without meeting the ${B.unmet.join(' and ').toLowerCase()} limits.` : `It met the stopping limits at epoch ${B.epochs.length}.`);
+	['globe', 'training', 'params'].forEach(v => { $('bt-' + v).setAttribute('aria-selected', v === st.binnView); $('bv-' + v).hidden = v !== st.binnView; });
+	if (st.binnView === 'globe') drawGlobe();
+	if (st.binnView === 'training') renderTraining();
+	if (st.binnView === 'params') renderParams();
+}
+['globe', 'training', 'params'].forEach(v => $('bt-' + v).onclick = () => { if (v === 'training' && st.binnView !== 'training') replay.site = null; st.binnView = v; render(); });
+
+// Training replay: the curves grow epoch by epoch, as during the optimisation; drag a plot or the slider to scrub
+const replay = {site: null, k: 0, playing: false, raf: 0, t0: 0, k0: 0};
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function replayStop() { replay.playing = false; cancelAnimationFrame(replay.raf); $('train-play').textContent = 'Replay'; }
+function replayPlay() {
+	const N = D.binn[st.binnSite].epochs.length;
+	if (replay.k >= N) replay.k = 1;
+	replay.playing = true; replay.t0 = performance.now(); replay.k0 = replay.k;
+	$('train-play').textContent = 'Pause';
+	const msPerEpoch = Math.min(60, Math.max(25, 9000 / N)); // the whole training in about 6–9 s
+	const step = now => {
+		if (!replay.playing || st.binnView !== 'training' || $('view-binn').hidden) return replayStop();
+		const k = Math.min(N, replay.k0 + Math.floor((now - replay.t0) / msPerEpoch));
+		if (k !== replay.k) { replay.k = k; drawTraining(); }
+		if (k >= N) return replayStop();
+		replay.raf = requestAnimationFrame(step);
+	};
+	replay.raf = requestAnimationFrame(step);
+}
+$('train-play').onclick = () => replay.playing ? replayStop() : replayPlay();
+$('train-epoch').oninput = e => { replayStop(); replay.k = +e.target.value; drawTraining(); };
+
+function renderTraining() {
+	const B = D.binn[st.binnSite], cols = series();
+	if (replay.site !== st.binnSite) { // a new site (or the tab just opened): replay its training from the start
+		replayStop();
+		replay.site = st.binnSite;
+		replay.k = reducedMotion ? B.epochs.length : 1;
+		if (!reducedMotion) setTimeout(replayPlay, 250);
+	}
+	$('train-epoch').max = B.epochs.length;
+	const leg = (c, dash) => `<svg width="24" height="8" aria-hidden="true"><line x1="0" x2="24" y1="4" y2="4" stroke="${c}" stroke-width="2.4" ${dash ? 'stroke-dasharray="6 3"' : ''}/></svg>`;
+	$('train-legend').innerHTML = '<h4>Criteria</h4>' + D.criteria.map((c, i) => `<span>${leg(cols[i], c.key === 'parent_cdr')}${c.label}</span>`).join('') +
+		`<span>${leg(css('--ink'), true)}Limit (met below)</span><h4>Parameters</h4>` + D.binn_params.map((p, i) => `<span>${leg(cols[i])}${p.short}</span>`).join('');
+	drawTraining();
+}
+function drawTraining() {
+	// the three panels up to epoch replay.k, on axes fixed to the whole training so they do not jump
+	const B = D.binn[st.binnSite], cols = series(), N = B.epochs.length, k = Math.max(1, Math.min(N, replay.k)), i = k - 1;
+	$('train-epoch').value = k;
+	$('train-epoch-label').textContent = `Epoch ${k} of ${N}`;
+	const stopping = D.criteria.filter(c => c.key !== 'parent_cdr');
+	const met = stopping.filter(c => B.criteria[c.key][i] < 1).length;
+	$('train-status').textContent = k < N ? `BINN calibration · loss ${(+B.loss[i]).toPrecision(4)} · ${met} of ${stopping.length} stopping limits met`
+		: `BINN calibration · ${B.unmet.length ? 'ended without meeting the ' + B.unmet.join(' and ').toLowerCase() + ' limits' : 'met the stopping limits'} at epoch ${N} · loss ${B.loss[N - 1]}`;
+	const box = d3.select('#train-charts').selectAll('.chart').data([0, 1, 2]).join('div').attr('class', 'chart').nodes();
+	box[2].style.gridColumn = '1 / -1';
+	const upto = y => y.slice(0, k);
+	const scrub = v => { replayStop(); replay.k = v; drawTraining(); };
+	const common = {xlabel: 'Training epoch', x: B.epochs, xdomain: [0, N], xmin: 1, xmax: N, year: i, onYear: scrub};
+	const lossExt = d3.extent(B.loss), lossLog = lossExt[1] / lossExt[0] > 20, pad = (lossExt[1] - lossExt[0]) * 0.06;
+	lineChart(box[0], {...common, title: `Loss (${cap(st.binnSite)})`, ylabel: 'Loss', ylog: lossLog, ylim: lossLog ? lossExt : [lossExt[0] - pad, lossExt[1] + pad],
+		lines: [{y: upto(B.loss), color: css('--ink'), width: 1.8}]});
+	const crit = D.criteria.map(c => B.criteria[c.key].map(v => Math.max(v, 1e-4)));
+	const critExt = d3.extent(crit.flat());
+	lineChart(box[1], {...common, title: 'Calibration criteria', ylabel: 'Value / limit', ylog: true, limit: true, hspan: [1e-6, 1], ylim: [Math.min(critExt[0], 0.5), Math.max(critExt[1], 2)],
+		lines: D.criteria.map((c, j) => ({y: upto(crit[j]), color: cols[j], width: 1.6, dash: c.key === 'parent_cdr' ? '6 3' : null}))});
+	lineChart(box[2], {...common, title: 'Parameters', ylabel: 'Within prior (0–1)', ylim: [0, 1], lines: B.params.map((p, j) => ({y: upto(p), color: cols[j], width: 1.6}))});
+}
+function renderParams() {
+	const B = D.binn[st.binnSite];
+	$('param-table').innerHTML = `<tr><th style="text-align:left">Parameter</th><th style="text-align:left">Unit</th><th style="text-align:left">Prior range</th><th>Calibrated value (${cap(st.binnSite)})</th></tr>` +
+		D.binn_params.map((p, i) => `<tr><td>${p.label}</td><td style="text-align:left">${p.unit}</td><td style="text-align:left">${p.prior}</td><td>${B.final[i]}</td></tr>`).join('');
+	const th = B.thresholds, lim = {species: th.conservation, element: th.conservation, ph: th.conservation, co2: th.co2, toxic_al_ppm: th.toxic_al, parent_cdr: th.parent_cdr};
+	$('param-text').textContent = `BINN calibration. Last epoch (${B.epochs.length}) against the limits:\n` +
+		D.criteria.map(c => `  ${c.label}: ${B.last[c.key]} (limit ${lim[c.key]}) ${B.last[c.key] < lim[c.key] ? '✓' : '✗'}`).join('\n') + '\nParent-rock CO₂ enters the loss but not the stopping rule.';
+}
+
+/* globe: orthographic, drawn on a canvas */
+const globe = {rot: [40, -25, 0], k: 1};
+const proj = d3.geoOrthographic().clipAngle(90).precision(0.4);
+// cropland: the 0.5° cells, merged into east–west strips, drawn as areas on the sphere so they foreshorten like the
+// land; the strip edges get a vertex at least every degree so they follow the parallels
+const CROPLAND = (() => {
+	const half = D.geo.cropland.resolution / 2;
+	const polygons = D.geo.cropland.strips.map(([lat, w, e]) => {
+		const xs = d3.range(w, e, 1).concat(e);
+		const top = xs.map(x => [x, lat + half]), bottom = xs.map(x => [x, lat - half]).reverse();
+		return [[...top, ...bottom, top[0]]];
+	});
+	return {type: 'MultiPolygon', coordinates: polygons};
+})();
+function drawGlobe() {
+	const cv = $('globe'), ctx = cv.getContext('2d');
+	const size = cv.width, r = size / 2 * 0.94 * globe.k;
+	proj.translate([size / 2, size / 2]).scale(r).rotate(globe.rot);
+	const path = d3.geoPath(proj, ctx);
+	ctx.clearRect(0, 0, size, size);
+	ctx.beginPath(); path({type: 'Sphere'}); ctx.fillStyle = css('--ocean'); ctx.fill();
+	ctx.beginPath(); path(D.geo.land); ctx.fillStyle = css('--land'); ctx.fill();
+	ctx.fillStyle = css('--crop');
+	ctx.beginPath(); path(CROPLAND); ctx.fill();
+	ctx.beginPath(); path(d3.geoGraticule10()); ctx.strokeStyle = css('--graticule'); ctx.lineWidth = 1; ctx.stroke();
+	ctx.beginPath(); path(D.geo.land); ctx.strokeStyle = css('--coast'); ctx.lineWidth = 1.2; ctx.stroke();
+	ctx.beginPath(); path({type: 'Sphere'}); ctx.strokeStyle = css('--border-strong'); ctx.lineWidth = 2; ctx.stroke();
+	SOILS.forEach(s => {
+		const ll = [D.sites[s].lon, D.sites[s].lat];
+		if (d3.geoDistance(ll, [-globe.rot[0], -globe.rot[1]]) > Math.PI / 2) return;
+		const [x, y] = proj(ll), sel = s === st.binnSite;
+		ctx.beginPath(); ctx.arc(x, y, sel ? 13 : 10, 0, 2 * Math.PI); ctx.fillStyle = sel ? css('--amber') : css('--accent'); ctx.fill();
+		ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+		ctx.font = `${sel ? 700 : 600} 26px ${css('--font')}`; ctx.fillStyle = css('--ink'); ctx.fillText(cap(s), x + 18, y - 12);
+	});
+	if (globe.pick) { const p = proj(globe.pick); if (p && d3.geoDistance(globe.pick, [-globe.rot[0], -globe.rot[1]]) < Math.PI / 2) { ctx.strokeStyle = css('--danger'); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(p[0] - 16, p[1]); ctx.lineTo(p[0] + 16, p[1]); ctx.moveTo(p[0], p[1] - 16); ctx.lineTo(p[0], p[1] + 16); ctx.stroke(); } }
+}
+(function bindGlobe() {
+	const cv = $('globe');
+	let start = null, moved = false;
+	const toCanvas = ev => { const b = cv.getBoundingClientRect(); return [(ev.clientX - b.left) * cv.width / b.width, (ev.clientY - b.top) * cv.height / b.height]; };
+	cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); start = {p: toCanvas(ev), rot: globe.rot.slice()}; moved = false; });
+	cv.addEventListener('pointermove', ev => {
+		if (!start) return;
+		const p = toCanvas(ev), dx = p[0] - start.p[0], dy = p[1] - start.p[1];
+		if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+		if (!moved) return;
+		const deg = 180 / (proj.scale() * Math.PI);
+		globe.rot = [start.rot[0] + dx * deg, Math.max(-89, Math.min(89, start.rot[1] - dy * deg)), 0];
+		requestAnimationFrame(drawGlobe);
+	});
+	cv.addEventListener('pointerup', ev => {
+		const was = start; start = null;
+		if (!was || moved) return;
+		const ll = proj.invert(toCanvas(ev));
+		if (!ll || d3.geoDistance(ll, [-globe.rot[0], -globe.rot[1]]) > Math.PI / 2) return;
+		const near = SOILS.find(s => d3.geoDistance(ll, [D.sites[s].lon, D.sites[s].lat]) < 0.06 / globe.k);
+		if (near) { st.binnSite = near; globe.pick = null; render(); return; }
+		globe.pick = [Math.round(ll[0] * 4) / 4, Math.round(ll[1] * 4) / 4];
+		$('new-lon').value = globe.pick[0]; $('new-lat').value = globe.pick[1];
+		drawGlobe();
+		serverNotice(`Calibrating a new site at ${globe.pick[0]}°E, ${globe.pick[1]}°N with the BINN`);
+	});
+	cv.addEventListener('wheel', ev => { ev.preventDefault(); globe.k = Math.max(1, Math.min(12, globe.k * (ev.deltaY < 0 ? 1.15 : 1 / 1.15))); requestAnimationFrame(drawGlobe); }, {passive: false});
+	$('g-in').onclick = () => { globe.k = Math.min(12, globe.k * 1.5); drawGlobe(); };
+	$('g-out').onclick = () => { globe.k = Math.max(1, globe.k / 1.5); drawGlobe(); };
+	$('g-reset').onclick = () => { globe.rot = [40, -25, 0]; globe.k = 1; globe.pick = null; drawGlobe(); };
+	$('g-site').onclick = () => { const s = D.sites[st.binnSite]; globe.rot = [-s.lon, -s.lat, 0]; globe.k = Math.max(globe.k, 3); drawGlobe(); };
+})();
+
+/* ---------- render ---------- */
+function render() {
+	if (!$('view-explore').hidden) renderExplore();
+	if (!$('view-compare').hidden) renderCompare();
+	if (!$('view-binn').hidden) renderBinn();
+}
+let resizeTimer;
+// redraw when the page gets wider or narrower. Height changes are ignored, and the scrollbar's space is always kept
+// (scrollbar-gutter), so a redraw cannot trigger another one (that loop used to swallow clicks)
+let lastWidth = 0;
+new ResizeObserver(([entry]) => {
+	const w = Math.round(entry.contentRect.width);
+	if (Math.abs(w - lastWidth) < 2) return;
+	lastWidth = w;
+	clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 120);
+}).observe(document.querySelector('.wrap'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+new MutationObserver(render).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+
+$('generated').textContent = `${D.scenarios.length} simulated scenarios, exported ${D.generated}.`;
+let tab = 'explore';
+try { tab = localStorage.getItem('cousine-tab') || 'explore'; } catch (e) {}
+showTab(TABS.includes(tab) ? tab : 'explore');
+}
+</script>
+</body>
+</html>

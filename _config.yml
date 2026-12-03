@@ -32,11 +32,10 @@ social:
 lab_authors:
   - Tao, F.
 
-# The COUSINE explorer (tools/cousine/, the only tool so far) is held back until Cornell's Center for Technology
-# Licensing clears it. While tools_public is false the Tools menu item and the "Try it" links on Research are hidden,
-# `tools` and `tools.html` are excluded from the build below, and .gitignore keeps tools/cousine/ out of the repository.
-# To publish it: set tools_public to true, delete those two exclude lines and the tools/cousine/ line in .gitignore.
-tools_public: false
+# The Tools page and its tools (tools/cousine/, the COUSINE explorer, released on 3 December 2026). Setting tools_public
+# to false hides the Tools menu item and the "Try it" links on Research; to take the pages themselves off the site,
+# also add `tools` and `tools.html` to exclude below.
+tools_public: true
 
 nav:
   - { title: home, url: / }
@@ -56,5 +55,3 @@ exclude:
   - Gemfile.lock
   - vendor
   - scripts
-  - tools        # COUSINE explorer, held back (see tools_public)
-  - tools.html   # held back with it

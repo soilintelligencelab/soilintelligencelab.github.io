@@ -22,10 +22,8 @@ Most updates are edits to YAML files in `_data/`. You don't need to touch any HT
 
 ## COUSINE explorer
 
-**Held back for now.** `tools_public: false` in `_config.yml` hides the explorer, the Tools page and their links, and
-`tools/cousine/` is in `.gitignore`, so it exists only on this Mac and is never pushed. Once Cornell's Center for Technology
-Licensing clears it, follow the comment above `tools_public`, and add "Try its scenarios in the
-[COUSINE explorer](/tools/cousine/)." back to the Oct 2026 COUSINE item in `_data/news.yml`.
+Released on 3 December 2026, at `https://soilintelligencelab.github.io/tools/cousine/`. The comment above
+`tools_public` in `_config.yml` says how to hide it again.
 
 `tools/cousine/` is the COUSINE explorer: `index.html` is the lab page around it, and `app/` holds the static app
 (`index.html`, `data.js`, `cousine_logo.png`, and `d3.min.js`, the chart library, so the page needs no outside server) built in the COUSINE_APP repository (`web/`). The app uses the lab's
