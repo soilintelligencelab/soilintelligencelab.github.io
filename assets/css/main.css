@@ -54,6 +54,7 @@ a:hover { color: var(--loam-deep); }
 .inst-logos img { width: auto; }
 .logo-ntu { height: 48px; }
 .logo-ase { height: 38px; }
+.logo-eos { height: 40px; }
 .nav-row { border-top: 1px solid var(--rule); }
 .site-nav {
   display: flex; flex-wrap: wrap; gap: 4px 30px; padding-top: 11px; padding-bottom: 11px;
@@ -237,6 +238,7 @@ a:hover { color: var(--loam-deep); }
   .inst-logos a + a { padding-left: 16px; }
   .logo-ntu { height: 38px; }
   .logo-ase { height: 30px; }
+  .logo-eos { height: 32px; }
   .brand-inst { font-size: 10px; letter-spacing: 0.16em; margin-top: 5px; }
   .site-nav { gap: 2px 14px; font-size: 13.5px; letter-spacing: 0.05em; padding-top: 8px; padding-bottom: 8px; }
   .intro { padding-top: 32px; }
@@ -314,6 +316,7 @@ a:hover { color: var(--loam-deep); }
 .footer-logos a + a { padding-left: 20px; border-left: 1px solid rgba(255,255,255,.2); }
 .footer-logos img { width: auto; height: 44px; }
 .footer-logos a + a img { height: 34px; }
+.footer-logos a + a img.footer-eos { height: 36px; }
 
 /* very small phones */
 @media (max-width: 380px) {
