@@ -37,7 +37,7 @@
     - Interactions between soil organic and inorganic carbon
     - Other soil-based carbon removal pathways, such as woody debris preservation
   papers:
-    - { label: "JAMES 2026 (accepted) — COUSINE, a mechanistic model of CO₂ removal by enhanced rock weathering" }
+    - { label: "JAMES 2026 — COUSINE, a mechanistic model of CO₂ removal by enhanced rock weathering", url: "https://doi.org/10.1029/2026MS006001" }
     - { label: "Global Change Biology 2024 — inorganic and organic synergies in enhanced weathering", url: "https://doi.org/10.1111/gcb.17132" }
     - { label: "Science 2024 — size, distribution and vulnerability of global soil inorganic carbon", url: "https://doi.org/10.1126/science.adi7918" }
     - { label: "Communications Sustainability 2026 — scaling up enhanced rock weathering equitably", url: "https://doi.org/10.1038/s44458-026-00034-w" }

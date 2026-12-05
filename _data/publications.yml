@@ -15,7 +15,8 @@
   authors: Tao, F.*, Houlton, B.Z.
   title: "Optimizing carbon dioxide removal in agricultural soils: A new mechanistic model of enhanced rock weathering"
   venue: Journal of Advances in Modeling Earth Systems
-  details: (accepted)
+  details: 18(12), e2026MS006001
+  url: https://doi.org/10.1029/2026MS006001
   selected: true
   summary: "COUSINE couples soil organic and inorganic carbon to quantify CO₂ removal by enhanced rock weathering. Validated against a field trial in the US Corn Belt, it shows how clay and organic acids, nitrogen fertiliser and climate limit how much CO₂ is removed in situ, and how fast."
 
@@ -38,6 +39,19 @@
   url: https://doi.org/10.1609/aaai.v40i45.41185
   selected: true
   summary: Uses Kolmogorov–Arnold networks to reveal interpretable relationships between environmental features and process-model parameters — turning deep learning from a black box into a transparent one.
+
+- year: 2026
+  authors: Liu, J., Mou, J., Peñuelas, J., Wang, H., Yuan, Z., Qiu, T., Sardans, J., Tao, F., Xia, L., Zhang, H., Li, Y., Ju, W., Jiang, Q., He, H., Lamichhane, J.R., Sapkota, T.B., Fang, L.
+  title: Regionally adapted conservation agriculture enhances global soil fertility and crop productivity
+  venue: The Innovation
+  details: 101655
+  url: https://doi.org/10.1016/j.xinn.2026.101655
+
+- year: 2026
+  authors: Yao, W., Xu, Y., Tao, F., Zeng, Z., Kuzyakov, Y., Luo, Y., Lehmann, J., Zang, H.
+  title: Deep soil carbon accrual by perennial energy crops offers large potential for atmospheric CO₂ removal
+  venue: Science Bulletin
+  url: https://doi.org/10.1016/j.scib.2026.10.073
 
 - year: 2026
   authors: Zhou, J., Quan, Q., Huang, W., Hanson, P.J., Ricciuto, D., Mayes, M.A., Griffiths, N.A., Salmon, V.G., Weber, S.E., Warren, J.M., Norby, R.J., McPartland, M.Y., Dusenge, M.E., Way, D., Jiang, L., Zhou, Y., Xu, H., Tao, F., Shi, X., Chen, W., Zhang, Y., Luo, Y.

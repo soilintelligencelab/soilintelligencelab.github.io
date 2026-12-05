@@ -75,6 +75,7 @@ button, input, select { font: inherit; color: inherit; }
 .fullname { font-size: 17px; color: var(--muted); margin-top: 4px; }
 .fullname b { color: var(--accent); font-weight: 800; }
 .cite { font-size: 13px; color: var(--faint); margin-top: 2px; }
+.cite a { color: inherit; }
 .btn-quiet { background: transparent; border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: 8px 14px; cursor: pointer; }
 .btn-quiet:hover { background: var(--surface-alt); }
 
@@ -218,7 +219,7 @@ footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border
 		<div class="brand">
 			<div class="wordmark">COUSINE</div>
 			<div class="fullname"><b>COU</b>pled <b>S</b>oil <b>I</b>norganic-organic carbon model for e<b>N</b>hanced w<b>E</b>athering</div>
-			<div class="cite">Enhanced rock weathering on farmland: CO₂ removal and soil pH · Tao &amp; Houlton (2026), <i>Journal of Advances in Modeling Earth Systems</i></div>
+			<div class="cite">Enhanced rock weathering on farmland: CO₂ removal and soil pH · <a href="https://doi.org/10.1029/2026MS006001" target="_blank" rel="noopener">Tao &amp; Houlton (2026), <i>Journal of Advances in Modeling Earth Systems</i></a></div>
 		</div>
 		<button class="btn-quiet" id="about-btn" type="button">About the model</button>
 	</header>
@@ -424,7 +425,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-serv
 
 $('about-btn').onclick = () => {
 	$('notice-title').textContent = 'About the model';
-	$('notice-body').innerHTML = 'COUSINE simulates what happens when crushed rock (olivine, basalt or lime) is spread on a field: how fast it weathers, how much CO₂ the soil water takes up and keeps or carries away, and how soil pH responds. CO₂ removed is net of the same soil without rock, and of the carbon in the rock itself (lime). Application rates are olivine-equivalent: X t/ha of basalt or lime carries the cation charge of X t of olivine. The model is calibrated at three sites by a biogeochemistry-informed neural network (BINN). This website shows a fixed set of pre-computed scenarios; new simulations need the COUSINE server: contact <span class="who">Feng Tao</span> for support.<br><br>Reference: Tao, F. and Houlton, B. Z. (2026). Optimizing carbon dioxide removal in agricultural soils: A new mechanistic model of enhanced rock weathering. <i>Journal of Advances in Modeling Earth Systems</i>, accepted.';
+	$('notice-body').innerHTML = 'COUSINE simulates what happens when crushed rock (olivine, basalt or lime) is spread on a field: how fast it weathers, how much CO₂ the soil water takes up and keeps or carries away, and how soil pH responds. CO₂ removed is net of the same soil without rock, and of the carbon in the rock itself (lime). Application rates are olivine-equivalent: X t/ha of basalt or lime carries the cation charge of X t of olivine. The model is calibrated at three sites by a biogeochemistry-informed neural network (BINN). This website shows a fixed set of pre-computed scenarios; new simulations need the COUSINE server: contact <span class="who">Feng Tao</span> for support.<br><br>Reference: Tao, F. and Houlton, B. Z. (2026). Optimizing carbon dioxide removal in agricultural soils: A new mechanistic model of enhanced rock weathering. <i>Journal of Advances in Modeling Earth Systems</i>, 18(12), e2026MS006001. <a href="https://doi.org/10.1029/2026MS006001" target="_blank" rel="noopener">https://doi.org/10.1029/2026MS006001</a>';
 	$('overlay').hidden = false;
 	$('notice-ok').onclick = () => { $('overlay').hidden = true; $('notice-title').textContent = 'Server support needed'; };
 };
