@@ -21,13 +21,18 @@
   summary: Global data syntheses, field experiments and process-guided deep learning show that plant carbon input is the main limit on carbon accrual in deep soils (below 30 cm). Moving aboveground plant input deeper could raise global soil carbon sequestration by up to 5.3-fold.
 
 - year: 2026
-  authors: Tao, F.*, Houlton, B.Z.
+  authors: Tao, F.*, Houlton, B.Z.*
   title: "Optimizing carbon dioxide removal in agricultural soils: A new mechanistic model of enhanced rock weathering"
   venue: Journal of Advances in Modeling Earth Systems
   details: 18(12), e2026MS006001
   url: https://doi.org/10.1029/2026MS006001
   selected: true
   summary: "COUSINE couples soil organic and inorganic carbon to quantify CO₂ removal by enhanced rock weathering. Validated against a field trial in the US Corn Belt, it shows how clay and organic acids, nitrogen fertiliser and climate limit how much CO₂ is removed in situ, and how fast."
+  media:
+    - { label: NTU Singapore, url: "https://www.ntu.edu.sg/news/detail/software-to-track-carbon-capturing-rocks" }
+    - { label: Cornell Chronicle, url: "https://news.cornell.edu/stories/2026/12/new-modeling-tool-creates-carbon-market-transparency-farmers" }
+    - { label: Phys.org, url: "https://phys.org/news/2026-12-software-farmland.html" }
+    - { label: Earth.com, url: "https://www.earth.com/plants/how-much-carbon-can-crushed-rock-remove-from-the-air-it-depends-on-the-field/" }
 
 - year: 2026
   authors: Xu, H., Fan, J., Tao, F.*†, Jiang, L., You, F., Houlton, B.Z., Sun, Y., Gomes, C., Luo, Y.
