@@ -12,6 +12,15 @@
 
 # ------------------------------------------------------------------------ 2026
 - year: 2026
+  authors: Tao, F.*, Houlton, B.Z., Zang, H., Wen, Y., Huang, Y., Mishra, U., Wang, M., Yang, H., Jiang, L., Huang, X.*, Luo, Y.*
+  title: Global deep soil carbon sequestration is limited by plant input
+  venue: Advanced Science
+  details: e79434
+  url: https://doi.org/10.1002/advs.79434
+  selected: true
+  summary: Global data syntheses, field experiments and process-guided deep learning show that plant carbon input is the main limit on carbon accrual in deep soils (below 30 cm). Moving aboveground plant input deeper could raise global soil carbon sequestration by up to 5.3-fold.
+
+- year: 2026
   authors: Tao, F.*, Houlton, B.Z.
   title: "Optimizing carbon dioxide removal in agricultural soils: A new mechanistic model of enhanced rock weathering"
   venue: Journal of Advances in Modeling Earth Systems

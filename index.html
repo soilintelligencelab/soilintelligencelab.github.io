@@ -47,7 +47,7 @@ title: home
     <h2 class="section-title">Selected publications</h2>
     <ul class="pubs compact">
       {% assign selected = site.data.publications | where: "selected", true %}
-      {% for p in selected limit: 4 %}{% include pub.html pub=p %}{% endfor %}
+      {% for p in selected limit: 5 %}{% include pub.html pub=p %}{% endfor %}
     </ul>
     <p class="more"><a href="{{ '/publications/' | relative_url }}">All publications →</a></p>
   </div>

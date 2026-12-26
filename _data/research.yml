@@ -18,6 +18,7 @@
   papers:
     - { label: "Nature 2023 — microbial carbon use efficiency promotes global soil carbon storage", url: "https://doi.org/10.1038/s41586-023-06042-3" }
     - { label: "Nature Geoscience 2026 — limited energy for microorganisms constrains soil carbon accrual", url: "https://doi.org/10.1038/s41561-026-02035-9" }
+    - { label: "Advanced Science 2026 — global deep soil carbon sequestration is limited by plant input", url: "https://doi.org/10.1002/advs.79434" }
     - { label: "Nature Communications 2024 — multiscale insights on microbial carbon use efficiency", url: "https://doi.org/10.1038/s41467-024-52160-5" }
     - { label: "Global Change Biology 2024 — model convergence after data assimilation", url: "https://doi.org/10.1111/gcb.17297" }
 
