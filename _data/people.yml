@@ -35,8 +35,17 @@ pi:
 #     role: PhD student            # or Postdoctoral fellow, Research associate, Visiting scholar, Intern…
 #     photo: assets/img/people/jane-doe.jpg   # optional
 #     note: Soil radiocarbon & turnover        # optional, one line
+#     email: jane.doe@ntu.edu.sg               # optional
 #     url: https://…                           # optional
-members: []
+members:
+  - name: Xiankun Li
+    role: Research Fellow
+    photo: assets/img/people/xiankun-li.jpg
+    email: xiankun.li@ntu.edu.sg
+  - name: Hanfei Lin
+    role: Research Associate
+    photo: assets/img/people/hanfei-lin.jpg
+    email: hanfei.lin@ntu.edu.sg
 
 # Former members, newest first.
 # Example:

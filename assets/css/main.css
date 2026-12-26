@@ -194,6 +194,7 @@ a:hover { color: var(--loam-deep); }
 .member-name a { color: var(--ink); }
 .member-role { font-size: 15px; color: var(--loam); }
 .member-note { font-size: 14.5px; color: var(--muted); }
+.member-email { font-size: 14.5px; overflow-wrap: anywhere; }
 .empty-team { background: var(--paper-2); padding: 18px 22px; margin-bottom: 36px; }
 .empty-team p { margin: 0 0 12px; }
 .empty-team p:last-child { margin: 0; }

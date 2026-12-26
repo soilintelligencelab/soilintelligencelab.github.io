@@ -35,6 +35,7 @@ permalink: /people/
       <span class="member-name">{% if m.url %}<a href="{{ m.url }}">{{ m.name }}</a>{% else %}{{ m.name }}{% endif %}</span>
       <span class="member-role">{{ m.role }}</span>
       {% if m.note %}<span class="member-note">{{ m.note }}</span>{% endif %}
+      {% if m.email %}<a class="member-email" href="mailto:{{ m.email }}">{{ m.email }}</a>{% endif %}
     </li>
     {% endfor %}
   </ul>
